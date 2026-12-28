@@ -1,0 +1,86 @@
+const menu=document.querySelector('.menu');
+const nav=document.querySelector('nav');
+function expand(value){menu.setAttribute('aria-expanded',String(value));nav.classList.toggle('open',value)}
+menu.onclick=()=>expand(!nav.classList.contains('open'));
+document.addEventListener('click',e=>{if(!menu.contains(e.target))expand(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')expand(false)});
+const dialog=document.querySelector('dialog');
+if(dialog){
+ const slides=[
+  ['inicio','Reúna seus jogos e abra cada um pela própria coleção.','Tela inicial com Minecraft em destaque e seis capas na coleção.'],
+  ['tempo','Acompanhe o tempo de jogo enquanto a partida está aberta.','VALORANT em destaque com o selo Jogando agora e o tempo acumulado.'],
+  ['zerados','Reveja suas conquistas e identifique os jogos que você platinou.','Jogos concluídos no PC e no PlayStation 5, com estrelas e troféu de platina.'],
+  ['reviews','Guarde suas notas, impressões e capturas de tela.','Três reviews com notas, tempo de jogo e imagens.']
+ ];
+ const $=s=>dialog.querySelector(s),buttons=[...dialog.querySelectorAll('.tabs button')];
+ let index=0,start;
+ function zoom(on){
+   $('#zoom').setAttribute('aria-pressed',String(on));
+   $('#zoom').setAttribute('aria-label',on?'Reduzir captura':'Ampliar captura');
+   $('.capture').classList.toggle('wide',on);
+   $('.capture').scrollTo(0,0);
+ }
+ function slide(n){
+  index=(n+slides.length)%slides.length;
+  zoom(false);
+  const [file,caption,alt]=slides[index];
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
+  $('#zoom img').alt=alt;
+  $('#zoom img').src='assets/galeria/'+file+'.png';
+  $('#counter').textContent=(index+1)+' / '+slides.length;
+  $('#caption').textContent=caption;
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>slide(i));
+ document.querySelector('#demo').onclick=()=>{slide(0);dialog.showModal()};
+ $('#close').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+ $('#prev').onclick=()=>slide(index-1);
+ $('#next').onclick=()=>slide(index+1);
+ $('#zoom').onclick=()=>zoom(!$('.capture').classList.contains('wide'));
+ dialog.onkeydown=e=>{
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();slide(index+(e.key==='ArrowLeft'?-1:1));
+    if(buttons.includes(e.target))buttons[index].focus();
+   }
+ };
+ $('.capture').ontouchstart=e=>{start=e.touches[0].clientX};
+ $('.capture').ontouchend=e=>{
+   const delta=e.changedTouches[0].clientX-start;
+   if(Math.abs(delta)>55&&!$('.capture').classList.contains('wide'))slide(index+(delta<0?1:-1));
+ };
+}
+const tour=document.querySelector('.tour');
+if(tour){
+ const cards=[...tour.querySelectorAll('.tour-slide')],dots=[...tour.querySelectorAll('[aria-pressed]')],pause=tour.querySelector('.tour-pause');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let current=0,paused=reduced.matches,visible=false,timer,startX;
+ function schedule(){
+  clearTimeout(timer);
+  if(!paused&&visible&&!document.hidden&&!dialog.open)timer=setTimeout(()=>show(current+1),6500);
+ }
+ function show(n){
+  current=(n+cards.length)%cards.length;
+  cards.forEach((card,i)=>{
+   card.setAttribute('aria-hidden',String(i!==current));
+   dots[i].setAttribute('aria-pressed',String(i===current));
+  });
+  schedule();
+ }
+ function stop(value){
+  paused=value;
+  pause.classList.toggle('paused',paused);
+  pause.title=paused?'Retomar apresentação':'Pausar apresentação';
+  pause.setAttribute('aria-label',pause.title);
+  schedule();
+ }
+ dots.forEach((dot,i)=>dot.onclick=()=>show(i));
+ pause.onclick=()=>stop(!paused);
+ tour.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});
+ tour.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>60)show(current+(dx<0?1:-1))});
+ new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.35;schedule()},{threshold:[0,.35]}).observe(tour);
+ document.addEventListener('visibilitychange',schedule);
+ dialog.addEventListener('close',schedule);
+ document.querySelector('#demo').addEventListener('click',schedule);
+ reduced.addEventListener('change',()=>stop(reduced.matches));
+ stop(paused);
+}
