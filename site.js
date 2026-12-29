@@ -7,10 +7,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')expand(false)});
 const dialog=document.querySelector('dialog');
 if(dialog){
  const slides=[
-  ['inicio','Reúna seus jogos e abra cada um pela própria coleção.','Tela inicial com Minecraft em destaque e seis capas na coleção.'],
-  ['tempo','Acompanhe o tempo de jogo enquanto a partida está aberta.','VALORANT em destaque com o selo Jogando agora e o tempo acumulado.'],
-  ['zerados','Reveja suas conquistas e identifique os jogos que você platinou.','Jogos concluídos no PC e no PlayStation 5, com estrelas e troféu de platina.'],
-  ['reviews','Guarde suas notas, impressões e capturas de tela.','Três reviews com notas, tempo de jogo e imagens.']
+  ['inicio','Reúna seus jogos e abra cada um pela própria coleção.','Vale do Sol em destaque na tela inicial, com duração e avaliação.'],
+  ['biblioteca','Encontre os jogos instalados e veja quanto tempo jogou.','Biblioteca com doze jogos, suas plataformas e o tempo de jogo.'],
+  ['zerados','Reveja suas conquistas e identifique os jogos que você platinou.','Jogos concluídos no PC e em consoles, com notas e troféus de platina.'],
+  ['reviews','Guarde suas notas, impressões e capturas de tela.','Reviews com notas, tempo de jogo e capturas das partidas.']
  ];
  const $=s=>dialog.querySelector(s),buttons=[...dialog.querySelectorAll('.tabs button')];
  let index=0,start;
@@ -18,6 +18,7 @@ if(dialog){
    $('#zoom').setAttribute('aria-pressed',String(on));
    $('#zoom').setAttribute('aria-label',on?'Reduzir captura':'Ampliar captura');
    $('.capture').classList.toggle('wide',on);
+   if(on)$('#zoom img').src='assets/galeria/'+slides[index][0]+'.png?v=055';
    $('.capture').scrollTo(0,0);
  }
  function slide(n){
@@ -26,12 +27,14 @@ if(dialog){
   const [file,caption,alt]=slides[index];
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
   $('#zoom img').alt=alt;
-  $('#zoom img').src='assets/galeria/'+file+'.png';
+  $('#zoom img').src='assets/galeria/'+file+'.webp';
   $('#counter').textContent=(index+1)+' / '+slides.length;
   $('#caption').textContent=caption;
  }
  buttons.forEach((b,i)=>b.onclick=()=>slide(i));
- document.querySelector('#demo').onclick=()=>{slide(0);dialog.showModal()};
+ function showGallery(i){slide(i);dialog.showModal()}
+ document.querySelector('#demo').onclick=()=>showGallery(0);
+ document.querySelectorAll('.showcase button').forEach((b,i)=>b.onclick=()=>showGallery(i));
  $('#close').onclick=()=>dialog.close();
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
  $('#prev').onclick=()=>slide(index-1);
