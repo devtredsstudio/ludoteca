@@ -87,3 +87,28 @@ if(tour){
  reduced.addEventListener('change',()=>stop(reduced.matches));
  stop(paused);
 }
+
+const historyPanel=document.querySelector('.release-scroll');
+if(historyPanel){
+ const list=historyPanel.firstElementChild;
+ function updateFades(){
+  const {scrollTop,scrollHeight,clientHeight}=historyPanel;
+  const fade=n=>Math.min(65,Math.max(0,n*1.4))+'px';
+  historyPanel.style.setProperty('--up',fade(scrollTop));
+  historyPanel.style.setProperty('--down',fade(scrollHeight-clientHeight-scrollTop));
+ }
+ historyPanel.addEventListener('scroll',updateFades,{passive:true});
+ const observer=new ResizeObserver(updateFades);
+ observer.observe(list);
+ observer.observe(historyPanel);
+ for(const item of list.querySelectorAll('details')){
+  item.addEventListener('toggle',()=>{
+   if(item.open && item.matches(':has(:focus)')){
+    const offset=item.getBoundingClientRect().top-historyPanel.getBoundingClientRect().top;
+    historyPanel.scrollBy({top:offset-38,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   }
+   updateFades();
+  });
+ }
+ updateFades();
+}
