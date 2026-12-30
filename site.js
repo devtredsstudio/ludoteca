@@ -7,18 +7,54 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')expand(false)});
 const dialog=document.querySelector('dialog');
 if(dialog){
  const slides=[
-  ['inicio','Reúna seus jogos e abra cada um pela própria coleção.','Vale do Sol em destaque na tela inicial, com duração e avaliação.'],
-  ['biblioteca','Encontre os jogos instalados e veja quanto tempo jogou.','Biblioteca com doze jogos, suas plataformas e o tempo de jogo.'],
-  ['zerados','Reveja suas conquistas e identifique os jogos que você platinou.','Jogos concluídos no PC e em consoles, com notas e troféus de platina.'],
-  ['reviews','Guarde suas notas, impressões e capturas de tela.','Reviews com notas, tempo de jogo e capturas das partidas.']
- ];
+ [
+  "inicio",
+  "Abra um jogo direto da tela inicial.",
+  "Vale do Sol em destaque com tempo de jogo e botão Jogar agora."
+ ],
+ [
+  "biblioteca",
+  "Filtre por plataforma ou veja os jogos que você mais joga.",
+  "Biblioteca com favoritos e menu de ordenação aberto."
+ ],
+ [
+  "detalhes",
+  "Confira as horas jogadas e releia seu diário antes de voltar à partida.",
+  "Detalhes de Vale do Sol com nota, troféu e review."
+ ],
+ [
+  "zerados",
+  "Relembre os jogos que você zerou e os que platinou.",
+  "Conquistas no PC e em consoles com notas, corações e troféus."
+ ],
+ [
+  "reviews",
+  "Guarde uma imagem da partida junto com a sua review.",
+  "Diário com notas, impressões e capturas de seis jogos."
+ ],
+ [
+  "rascunhos",
+  "Comece a escrever agora e termine depois, no mesmo PC.",
+  "Review de Aurora com a confirmação de rascunho salvo."
+ ],
+ [
+  "perfil",
+  "Veja seus favoritos, jogos zerados e reviews em um só lugar.",
+  "Perfil de Luna com as estatísticas da coleção."
+ ],
+ [
+  "backups",
+  "Crie uma cópia local ou exporte a biblioteca para outro PC.",
+  "Configurações de backup com cópias recentes e opção de restauração."
+ ]
+];
  const $=s=>dialog.querySelector(s),buttons=[...dialog.querySelectorAll('.tabs button')];
  let index=0,start;
  function zoom(on){
    $('#zoom').setAttribute('aria-pressed',String(on));
    $('#zoom').setAttribute('aria-label',on?'Reduzir captura':'Ampliar captura');
    $('.capture').classList.toggle('wide',on);
-   if(on)$('#zoom img').src='assets/galeria/'+slides[index][0]+'.png?v=055';
+   if(on)$('#zoom img').src='assets/galeria/'+slides[index][0]+'.png?v=056';
    $('.capture').scrollTo(0,0);
  }
  function slide(n){
@@ -27,7 +63,7 @@ if(dialog){
   const [file,caption,alt]=slides[index];
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
   $('#zoom img').alt=alt;
-  $('#zoom img').src='assets/galeria/'+file+'.webp';
+  $('#zoom img').src='assets/galeria/'+file+'.webp?v=056';
   $('#counter').textContent=(index+1)+' / '+slides.length;
   $('#caption').textContent=caption;
  }
